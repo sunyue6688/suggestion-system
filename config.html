@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>配置征集页面 - 人民建议征集系统</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- 顶部导航 -->
+    <header class="header">
+      <div class="container header-inner">
+        <div class="logo">
+          <div class="logo-icon">人</div>
+          <span class="logo-text">人民建议征集系统</span>
+        </div>
+        <div class="header-actions">
+          <a href="list.html" class="btn btn-secondary btn-sm">返回列表</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 步骤指示器 -->
+    <div class="container">
+      <div class="steps">
+        <div class="step completed" data-step="1">
+          <div class="step-number">1</div>
+          <span class="step-text">基本信息</span>
+        </div>
+        <div class="step-line completed"></div>
+        <div class="step active" data-step="2">
+          <div class="step-number">2</div>
+          <span class="step-text">页面配置</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" data-step="3">
+          <div class="step-number">3</div>
+          <span class="step-text">分享及发布</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主内容 -->
+    <main class="main-content">
+      <div class="container">
+        <form id="configForm" class="card">
+          <div class="card-header">
+            <h2 class="card-title">配置征集页面</h2>
+            <div class="preview-btns">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="previewPage('pc')">
+                💻 PC端预览
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="previewPage('mobile')">
+                📱 移动端预览
+              </button>
+            </div>
+          </div>
+
+          <!-- 布局选择 -->
+          <div class="form-group">
+            <label class="form-label">布局样式</label>
+            <div class="layout-grid" id="layoutGrid">
+              <div class="layout-item" data-layout="single">
+                <div class="layout-preview single-preview">
+                  <div class="layout-block"></div>
+                </div>
+                <div class="layout-name">单列布局</div>
+              </div>
+              <div class="layout-item" data-layout="double">
+                <div class="layout-preview double-preview">
+                  <div class="layout-block"></div>
+                  <div class="layout-block"></div>
+                </div>
+                <div class="layout-name">双列布局</div>
+              </div>
+              <div class="layout-item" data-layout="left-image">
+                <div class="layout-preview left-image-preview">
+                  <div class="layout-block image-block"></div>
+                  <div class="layout-text-block"></div>
+                </div>
+                <div class="layout-name">左图右文</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 页面标题 -->
+          <div class="form-group">
+            <label class="form-label">
+              页面标题<span class="required">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="pageTitle" 
+              class="form-input" 
+              placeholder="如：关于城市交通改善的建议征集"
+              maxlength="100"
+            >
+          </div>
+
+          <!-- 顶部横幅图片 -->
+          <div class="form-group">
+            <label class="form-label">顶部横幅图片</label>
+            <div class="image-upload-box">
+              <div class="image-preview-box" id="headerImagePreview">
+                <span class="preview-placeholder">暂无图片</span>
+              </div>
+              <div class="image-upload-actions">
+                <input type="file" id="headerImageFile" accept="image/*" style="display:none" onchange="handleHeaderImageUpload(this)">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('headerImageFile').click()">
+                  上传图片
+                </button>
+                <input 
+                  type="text" 
+                  id="headerImageUrl" 
+                  class="form-input" 
+                  placeholder="或输入图片URL"
+                  style="flex:1"
+                  oninput="updateHeaderImagePreview()"
+                >
+                <button type="button" class="btn btn-secondary btn-sm" onclick="clearHeaderImage()">
+                  清除
+                </button>
+              </div>
+              <div class="form-hint">建议尺寸：1200 x 400 像素，支持 JPG、PNG 格式</div>
+            </div>
+          </div>
+
+          <!-- 背景图选择 -->
+          <div class="form-group">
+            <label class="form-label">页面背景</label>
+            <div class="bg-options" id="bgOptions">
+              <div class="bg-option selected" data-bg="default" data-bg-type="color" data-bg-value="#f6f7f9">
+                <div class="bg-preview" style="background: #f6f7f9;"></div>
+                <span>默认灰</span>
+              </div>
+              <div class="bg-option" data-bg="blue-light" data-bg-type="gradient" data-bg-value="linear-gradient(135deg, #e8f4fd, #d1e9fc)">
+                <div class="bg-preview" style="background: linear-gradient(135deg, #e8f4fd, #d1e9fc);"></div>
+                <span>淡蓝渐变</span>
+              </div>
+              <div class="bg-option" data-bg="green-light" data-bg-type="gradient" data-bg-value="linear-gradient(135deg, #e8f8f0, #d1f0e0)">
+                <div class="bg-preview" style="background: linear-gradient(135deg, #e8f8f0, #d1f0e0);"></div>
+                <span>淡绿渐变</span>
+              </div>
+              <div class="bg-option" data-bg="warm" data-bg-type="gradient" data-bg-value="linear-gradient(135deg, #fef9f3, #fdf3e7)">
+                <div class="bg-preview" style="background: linear-gradient(135deg, #fef9f3, #fdf3e7);"></div>
+                <span>暖色渐变</span>
+              </div>
+              <div class="bg-option" data-bg="custom" data-bg-type="custom">
+                <div class="bg-preview" style="background: linear-gradient(45deg, #ccc 25%, #fff 25%, #fff 50%, #ccc 50%, #ccc 75%, #fff 75%); background-size: 10px 10px;"></div>
+                <span>自定义</span>
+              </div>
+            </div>
+            <div id="customBgInput" class="custom-bg-input hidden">
+              <div class="form-row" style="margin-top: 12px;">
+                <input type="text" id="customBgUrl" class="form-input" placeholder="输入背景图片URL">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="applyCustomBg()">应用</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 表单字段配置 -->
+          <div class="form-group">
+            <label class="form-label">表单字段配置</label>
+            <div class="field-list" id="fieldList">
+              <!-- 字段列表将由JS动态生成 -->
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm mt-16" onclick="addField()">
+              + 添加字段
+            </button>
+          </div>
+
+          <!-- 底部说明 -->
+          <div class="form-group">
+            <label class="form-label">底部说明文字</label>
+            <textarea 
+              id="footerText" 
+              class="form-input"
+              rows="3"
+              placeholder="输入征集页面底部显示的说明文字"
+            ></textarea>
+          </div>
+
+          <!-- 按钮组 -->
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary" onclick="goBack()">上一步</button>
+            <button type="submit" class="btn btn-primary">下一步：分享及发布</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- 添加字段弹窗 -->
+  <div id="addFieldModal" class="modal hidden">
+    <div class="modal-overlay" onclick="closeModal()"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>添加字段</h3>
+        <button type="button" class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">字段名称</label>
+          <input type="text" id="newFieldName" class="form-input" placeholder="如：身份证号">
+        </div>
+        <div class="form-group">
+          <label class="form-label">字段类型</label>
+          <select id="newFieldType" class="form-input form-select">
+            <option value="text">单行文本</option>
+            <option value="textarea">多行文本</option>
+            <option value="tel">电话号码</option>
+            <option value="email">邮箱</option>
+            <option value="number">数字</option>
+            <option value="date">日期</option>
+            <option value="file">文件上传</option>
+          </select>
+        </div>
+        <label class="checkbox-item">
+          <input type="checkbox" id="newFieldRequired">
+          <span class="checkbox-label">必填字段</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button type="button" class="btn btn-primary" onclick="confirmAddField()">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 预览弹窗 -->
+  <div id="previewModal" class="modal hidden">
+    <div class="modal-overlay" onclick="closePreviewModal()"></div>
+    <div class="modal-content preview-modal-content">
+      <div class="modal-header">
+        <h3 id="previewTitle">页面预览</h3>
+        <button type="button" class="modal-close" onclick="closePreviewModal()">×</button>
+      </div>
+      <div class="preview-container" id="previewContainer">
+        <iframe id="previewFrame" frameborder="0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script>
+    let currentCollection = null;
+    let fields = [];
+    let currentLayout = 'single';
+    let currentBg = { type: 'color', value: '#f6f7f9' };
+
+    // ========== 初始化 ==========
+    window.addEventListener('load', () => {
+      const id = Storage.getCurrentId();
+      if (!id) {
+        alert('请先创建征集');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      currentCollection = Storage.getCollection(id);
+      if (!currentCollection) {
+        alert('征集不存在');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // 绑定布局选择事件
+      bindLayoutEvents();
+      
+      // 绑定背景选择事件
+      bindBgEvents();
+
+      // 恢复表单数据
+      restoreForm();
+    });
+
+    // ========== 绑定布局选择事件 ==========
+    function bindLayoutEvents() {
+      const layoutItems = document.querySelectorAll('.layout-item');
+      layoutItems.forEach(item => {
+        item.addEventListener('click', () => {
+          layoutItems.forEach(i => i.classList.remove('selected'));
+          item.classList.add('selected');
+          currentLayout = item.dataset.layout;
+        });
+      });
+    }
+
+    // ========== 绑定背景选择事件 ==========
+    function bindBgEvents() {
+      const bgOptions = document.querySelectorAll('.bg-option');
+      bgOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          bgOptions.forEach(o => o.classList.remove('selected'));
+          option.classList.add('selected');
+          
+          const bgType = option.dataset.bgType;
+          
+          if (bgType === 'custom') {
+            document.getElementById('customBgInput').classList.remove('hidden');
+          } else {
+            document.getElementById('customBgInput').classList.add('hidden');
+            currentBg = {
+              type: option.dataset.bgType,
+              value: option.dataset.bgValue
+            };
+          }
+        });
+      });
+    }
+
+    // ========== 应用自定义背景 ==========
+    function applyCustomBg() {
+      const url = document.getElementById('customBgUrl').value.trim();
+      if (url) {
+        currentBg = { type: 'image', value: url };
+        alert('自定义背景已应用');
+      } else {
+        alert('请输入背景图片URL');
+      }
+    }
+
+    // ========== 恢复表单 ==========
+    function restoreForm() {
+      const config = currentCollection.pageConfig || {};
+
+      document.getElementById('pageTitle').value = config.title || '';
+      document.getElementById('footerText').value = config.footerText || '';
+
+      // 恢复布局选择
+      currentLayout = config.layout || 'single';
+      document.querySelectorAll('.layout-item').forEach(item => {
+        item.classList.toggle('selected', item.dataset.layout === currentLayout);
+      });
+
+      // 恢复顶部图片
+      if (config.headerImage) {
+        document.getElementById('headerImageUrl').value = config.headerImage;
+        updateHeaderImagePreview();
+      }
+
+      // 恢复背景设置
+      if (config.background) {
+        currentBg = config.background;
+        const bgOptions = document.querySelectorAll('.bg-option');
+        let found = false;
+        bgOptions.forEach(option => {
+          if (option.dataset.bgValue === config.background.value) {
+            option.classList.add('selected');
+            found = true;
+          } else {
+            option.classList.remove('selected');
+          }
+        });
+        if (!found && config.background.type === 'image') {
+          document.querySelector('.bg-option[data-bg="custom"]').classList.add('selected');
+          document.getElementById('customBgInput').classList.remove('hidden');
+          document.getElementById('customBgUrl').value = config.background.value;
+        }
+      }
+
+      // 恢复字段列表
+      fields = config.fields || getDefaultFields();
+      renderFields();
+    }
+
+    // ========== 默认字段 ==========
+    function getDefaultFields() {
+      return [
+        { id: 'name', name: '姓名', type: 'text', required: true, enabled: true },
+        { id: 'phone', name: '联系方式', type: 'tel', required: true, enabled: true },
+        { id: 'content', name: '建议内容', type: 'textarea', required: true, enabled: true },
+        { id: 'attachment', name: '附件上传', type: 'file', required: false, enabled: true }
+      ];
+    }
+
+    // ========== 渲染字段列表 ==========
+    function renderFields() {
+      const container = document.getElementById('fieldList');
+      container.innerHTML = fields.map((field, index) => `
+        <div class="field-item" data-index="${index}">
+          <span class="field-drag">⋮⋮</span>
+          <input type="checkbox" class="field-checkbox" ${field.enabled ? 'checked' : ''} onchange="toggleField(${index})">
+          <span class="field-name">${field.name}</span>
+          ${field.required ? '<span class="field-required">必填</span>' : ''}
+          <span class="status status-info">${getFieldTypeName(field.type)}</span>
+          <div class="field-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="moveField(${index}, -1)" ${index === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="moveField(${index}, 1)" ${index === fields.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteField(${index})">删除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ========== 字段操作 ==========
+    function getFieldTypeName(type) {
+      const types = {
+        text: '单行文本', textarea: '多行文本', tel: '电话',
+        email: '邮箱', number: '数字', date: '日期', file: '文件'
+      };
+      return types[type] || type;
+    }
+
+    function toggleField(index) {
+      fields[index].enabled = !fields[index].enabled;
+      renderFields();
+    }
+
+    function moveField(index, direction) {
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= fields.length) return;
+      [fields[index], fields[newIndex]] = [fields[newIndex], fields[index]];
+      renderFields();
+    }
+
+    function deleteField(index) {
+      if (confirm('确定删除该字段？')) {
+        fields.splice(index, 1);
+        renderFields();
+      }
+    }
+
+    function addField() {
+      document.getElementById('addFieldModal').classList.remove('hidden');
+      document.getElementById('newFieldName').focus();
+    }
+
+    function closeModal() {
+      document.getElementById('addFieldModal').classList.add('hidden');
+      document.getElementById('newFieldName').value = '';
+      document.getElementById('newFieldType').value = 'text';
+      document.getElementById('newFieldRequired').checked = false;
+    }
+
+    function confirmAddField() {
+      const name = document.getElementById('newFieldName').value.trim();
+      const type = document.getElementById('newFieldType').value;
+      const required = document.getElementById('newFieldRequired').checked;
+
+      if (!name) {
+        alert('请输入字段名称');
+        return;
+      }
+
+      fields.push({ id: 'field_' + Date.now(), name, type, required, enabled: true });
+      renderFields();
+      closeModal();
+    }
+
+    // ========== 顶部图片处理 ==========
+    function handleHeaderImageUpload(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('headerImageUrl').value = e.target.result;
+          updateHeaderImagePreview();
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function updateHeaderImagePreview() {
+      const url = document.getElementById('headerImageUrl').value.trim();
+      const previewBox = document.getElementById('headerImagePreview');
+      
+      if (url) {
+        previewBox.innerHTML = `<img src="${url}" alt="横幅预览" onerror="this.parentElement.innerHTML='<span class=\\'preview-error\\'>图片加载失败</span>'">`;
+      } else {
+        previewBox.innerHTML = '<span class="preview-placeholder">暂无图片</span>';
+      }
+    }
+
+    function clearHeaderImage() {
+      document.getElementById('headerImageUrl').value = '';
+      document.getElementById('headerImageFile').value = '';
+      document.getElementById('headerImagePreview').innerHTML = '<span class="preview-placeholder">暂无图片</span>';
+    }
+
+    // ========== 预览功能 ==========
+    function previewPage(device) {
+      saveToStorage();
+      
+      const modal = document.getElementById('previewModal');
+      const container = document.getElementById('previewContainer');
+      const frame = document.getElementById('previewFrame');
+      const title = document.getElementById('previewTitle');
+      
+      if (device === 'mobile') {
+        title.textContent = '📱 移动端预览';
+        container.className = 'preview-container mobile';
+        frame.style.width = '375px';
+        frame.style.height = '667px';
+      } else {
+        title.textContent = '💻 PC端预览';
+        container.className = 'preview-container pc';
+        frame.style.width = '100%';
+        frame.style.height = '600px';
+      }
+      
+      frame.src = 'preview.html?id=' + currentCollection.id;
+      modal.classList.remove('hidden');
+    }
+
+    function closePreviewModal() {
+      document.getElementById('previewModal').classList.add('hidden');
+      document.getElementById('previewFrame').src = '';
+    }
+
+    // ========== 保存数据 ==========
+    function saveToStorage() {
+      currentCollection.pageConfig = {
+        title: document.getElementById('pageTitle').value.trim(),
+        headerImage: document.getElementById('headerImageUrl').value.trim(),
+        footerText: document.getElementById('footerText').value.trim(),
+        layout: currentLayout,
+        background: currentBg,
+        fields: fields
+      };
+      Storage.updateCollection(currentCollection.id, currentCollection);
+    }
+
+    // ========== 导航 ==========
+    function goBack() {
+      saveToStorage();
+      window.location.href = 'index.html';
+    }
+
+    // ========== 表单提交 ==========
+    document.getElementById('configForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (!document.getElementById('pageTitle').value.trim()) {
+        alert('请输入页面标题');
+        return;
+      }
+
+      saveToStorage();
+      window.location.href = 'publish.html';
+    });
+  </script>
+
+  <style>
+    /* 预览按钮组 */
+    .preview-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* 布局选择样式 */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .layout-item {
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .layout-item:hover {
+      border-color: var(--primary-light);
+    }
+
+    .layout-item.selected {
+      border-color: var(--primary-color);
+      background: rgba(26, 95, 180, 0.05);
+    }
+
+    .layout-preview {
+      height: 60px;
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .layout-block {
+      width: 20px;
+      height: 40px;
+      background: var(--primary-color);
+      border-radius: 2px;
+    }
+
+    .double-preview .layout-block {
+      width: 16px;
+      height: 36px;
+    }
+
+    .image-block {
+      background: var(--primary-light);
+      width: 30px;
+    }
+
+    .layout-text-block {
+      flex: 1;
+      height: 36px;
+      background: #e0e0e0;
+      border-radius: 2px;
+    }
+
+    .layout-name {
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    /* 图片上传区域 */
+    .image-upload-box {
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .image-preview-box {
+      width: 100%;
+      height: 120px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .image-preview-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .preview-placeholder, .preview-error {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .preview-error {
+      color: var(--danger-color);
+    }
+
+    .image-upload-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* 背景选择 */
+    .bg-options {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .bg-option {
+      text-align: center;
+      cursor: pointer;
+      padding: 8px;
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      transition: all 0.2s;
+    }
+
+    .bg-option:hover {
+      border-color: var(--border-color);
+    }
+
+    .bg-option.selected {
+      border-color: var(--primary-color);
+    }
+
+    .bg-preview {
+      width: 60px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    .bg-option span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .custom-bg-input {
+      margin-top: 12px;
+    }
+
+    /* 弹窗样式 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.hidden { display: none; }
+
+    .modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content {
+      position: relative;
+      background: white;
+      border-radius: var(--radius-lg);
+      width: 90%;
+      max-width: 480px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .preview-modal-content {
+      max-width: 800px;
+      width: 95%;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .modal-body { padding: 20px; }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* 预览容器 */
+    .preview-container {
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      background: #f0f0f0;
+    }
+
+    .preview-container.mobile {
+      background: #333;
+      padding: 40px 20px;
+    }
+
+    .preview-container.mobile iframe {
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    /* 字段列表样式 */
+    .field-list {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .field-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .field-item:last-child { border-bottom: none; }
+
+    .field-drag {
+      color: var(--text-muted);
+      cursor: move;
+      user-select: none;
+    }
+
+    .field-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary-color);
+    }
+
+    .field-name { flex: 1; font-size: 14px; }
+
+    .field-required {
+      font-size: 12px;
+      color: var(--danger-color);
+    }
+
+    .field-actions { display: flex; gap: 8px; }
+    .field-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    @media (max-width: 768px) {
+      .layout-grid { grid-template-columns: 1fr; }
+      .preview-btns { flex-direction: column; }
+      .image-upload-actions { flex-wrap: wrap; }
+      .bg-options { justify-content: center; }
+    }
+  </style>
+</body>
+</html>

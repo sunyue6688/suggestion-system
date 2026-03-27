@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新建专项征集 - 人民建议征集系统</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- 顶部导航 -->
+    <header class="header">
+      <div class="container header-inner">
+        <div class="logo">
+          <div class="logo-icon">人</div>
+          <span class="logo-text">人民建议征集系统</span>
+        </div>
+        <div class="header-actions">
+          <a href="list.html" class="btn btn-secondary btn-sm">返回列表</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 步骤指示器 -->
+    <div class="container">
+      <div class="steps">
+        <div class="step active" data-step="1">
+          <div class="step-number">1</div>
+          <span class="step-text">基本信息</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" data-step="2">
+          <div class="step-number">2</div>
+          <span class="step-text">页面配置</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" data-step="3">
+          <div class="step-number">3</div>
+          <span class="step-text">发布管理</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主内容 -->
+    <main class="main-content">
+      <div class="container">
+        <form id="createForm" class="card">
+          <div class="card-header">
+            <h2 class="card-title">新建专项征集</h2>
+          </div>
+
+          <!-- 征集名称 -->
+          <div class="form-group">
+            <label class="form-label">
+              征集名称<span class="required">*</span>
+            </label>
+            <input 
+              type="text" 
+              name="name" 
+              class="form-input" 
+              placeholder="请输入征集名称，如：关于城市交通改善的建议征集"
+              maxlength="100"
+              required
+            >
+            <div class="form-hint">不超过100字</div>
+          </div>
+
+          <!-- 发布单位 -->
+          <div class="form-group">
+            <label class="form-label">
+              发布单位<span class="required">*</span>
+            </label>
+            <input 
+              type="text" 
+              name="publisher" 
+              class="form-input" 
+              placeholder="请输入发布单位名称"
+              maxlength="50"
+              required
+            >
+          </div>
+
+          <!-- 征集时间 -->
+          <div class="form-group">
+            <label class="form-label">
+              征集时间<span class="required">*</span>
+            </label>
+            <div class="form-row">
+              <input 
+                type="date" 
+                name="startDate" 
+                class="form-input"
+                required
+              >
+              <input 
+                type="date" 
+                name="endDate" 
+                class="form-input"
+                required
+              >
+            </div>
+            <div class="form-hint">设置征集的开始时间和结束时间</div>
+          </div>
+
+          <!-- 模版样式 -->
+          <div class="form-group">
+            <label class="form-label">
+              模版样式<span class="required">*</span>
+            </label>
+            <div class="template-grid">
+              <div class="template-item selected" data-template="blue">
+                <div class="template-preview blue">🏛️</div>
+                <div class="template-name">政务蓝</div>
+              </div>
+              <div class="template-item" data-template="red">
+                <div class="template-preview red">🔴</div>
+                <div class="template-name">中国红</div>
+              </div>
+              <div class="template-item" data-template="green">
+                <div class="template-preview green">🌿</div>
+                <div class="template-name">生态绿</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 人群要求 -->
+          <div class="form-group">
+            <label class="form-label">人群要求</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item">
+                <input type="checkbox" name="ageLimit" value="1">
+                <span class="checkbox-label">限制年龄（18-60岁）</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" name="regionLimit" value="1">
+                <span class="checkbox-label">限制地域（需选择地区）</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" name="realNameRequired" value="1">
+                <span class="checkbox-label">需实名认证</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 发布要求 -->
+          <div class="form-group">
+            <label class="form-label">发布要求</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item">
+                <input type="checkbox" name="needReview" value="1" checked>
+                <span class="checkbox-label">需审核后发布（建议内容需管理员审核）</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" name="allowAnonymous" value="1">
+                <span class="checkbox-label">允许匿名提交</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" name="allowAttachment" value="1" checked>
+                <span class="checkbox-label">允许附件上传</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 按钮组 -->
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary" onclick="cancelCreate()">取消</button>
+            <button type="submit" class="btn btn-primary">下一步：配置页面</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script>
+    // ========== 模版选择 ==========
+    const templateItems = document.querySelectorAll('.template-item');
+    templateItems.forEach(item => {
+      item.addEventListener('click', () => {
+        templateItems.forEach(i => i.classList.remove('selected'));
+        item.classList.add('selected');
+      });
+    });
+
+    // ========== 表单提交 ==========
+    const form = document.getElementById('createForm');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      // 获取表单数据
+      const formData = new FormData(form);
+      const selectedTemplate = document.querySelector('.template-item.selected');
+
+      const data = {
+        // 基本信息
+        name: formData.get('name').trim(),
+        publisher: formData.get('publisher').trim(),
+        startDate: formData.get('startDate'),
+        endDate: formData.get('endDate'),
+        template: selectedTemplate ? selectedTemplate.dataset.template : 'blue',
+        
+        // 人群要求
+        ageLimit: formData.get('ageLimit') === '1',
+        regionLimit: formData.get('regionLimit') === '1',
+        realNameRequired: formData.get('realNameRequired') === '1',
+        
+        // 发布要求
+        needReview: formData.get('needReview') === '1',
+        allowAnonymous: formData.get('allowAnonymous') === '1',
+        allowAttachment: formData.get('allowAttachment') === '1',
+
+        // 页面配置（默认值）
+        pageConfig: {
+          title: '',
+          headerImage: '',
+          layout: 'single',
+          fields: [
+            { id: 'name', name: '姓名', type: 'text', required: true, enabled: true },
+            { id: 'phone', name: '联系方式', type: 'tel', required: true, enabled: true },
+            { id: 'content', name: '建议内容', type: 'textarea', required: true, enabled: true },
+            { id: 'attachment', name: '附件上传', type: 'file', required: false, enabled: true }
+          ],
+          footerText: '您的建议将会被认真处理，感谢您的参与！'
+        }
+      };
+
+      // 验证
+      if (!data.name) {
+        alert('请输入征集名称');
+        return;
+      }
+      if (!data.publisher) {
+        alert('请输入发布单位');
+        return;
+      }
+      if (!data.startDate || !data.endDate) {
+        alert('请选择征集时间');
+        return;
+      }
+      if (new Date(data.startDate) >= new Date(data.endDate)) {
+        alert('结束时间必须晚于开始时间');
+        return;
+      }
+
+      // 检查是否是更新现有征集
+      const currentId = Storage.getCurrentId();
+      let collection;
+      
+      if (currentId) {
+        // 更新现有征集
+        collection = Storage.updateCollection(currentId, data);
+      } else {
+        // 创建新征集
+        collection = Storage.createCollection(data);
+        Storage.setCurrentId(collection.id);
+      }
+
+      // 跳转到配置页面
+      window.location.href = 'config.html';
+    });
+
+    // ========== 恢复草稿 ==========
+    // 如果有未完成的草稿，提示恢复
+    window.addEventListener('load', () => {
+      const currentId = Storage.getCurrentId();
+      if (currentId) {
+        const collection = Storage.getCollection(currentId);
+        if (collection && collection.status === 'draft') {
+          if (confirm('检测到未完成的征集草稿，是否继续编辑？')) {
+            // 填充表单
+            form.name.value = collection.name || '';
+            form.publisher.value = collection.publisher || '';
+            form.startDate.value = collection.startDate || '';
+            form.endDate.value = collection.endDate || '';
+            
+            // 恢复复选框
+            form.ageLimit.checked = collection.ageLimit;
+            form.regionLimit.checked = collection.regionLimit;
+            form.realNameRequired.checked = collection.realNameRequired;
+            form.needReview.checked = collection.needReview;
+            form.allowAnonymous.checked = collection.allowAnonymous;
+            form.allowAttachment.checked = collection.allowAttachment;
+
+            // 恢复模版选择
+            const templateItem = document.querySelector(`.template-item[data-template="${collection.template}"]`);
+            if (templateItem) {
+              templateItems.forEach(i => i.classList.remove('selected'));
+              templateItem.classList.add('selected');
+            }
+          } else {
+            // 不恢复，清除当前ID，创建新的
+            Storage.clearCurrentId();
+          }
+        }
+      }
+
+      // 设置日期最小值为今天
+      const today = new Date().toISOString().split('T')[0];
+      form.startDate.min = today;
+      form.endDate.min = today;
+    });
+
+    // ========== 取消创建 ==========
+    function cancelCreate() {
+      if (confirm('确定取消？已填写的内容将丢失。')) {
+        Storage.clearCurrentId();
+        window.location.href = 'list.html';
+      }
+    }
+  </script>
+</body>
+</html>

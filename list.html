@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>征集列表 - 人民建议征集系统</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- 顶部导航 -->
+    <header class="header">
+      <div class="container header-inner">
+        <div class="logo">
+          <div class="logo-icon">人</div>
+          <span class="logo-text">人民建议征集系统</span>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" onclick="createNew()">+ 新建征集</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="main-content">
+      <div class="container">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">征集列表</h2>
+          </div>
+
+          <!-- 筛选栏 -->
+          <div class="filter-bar">
+            <select id="statusFilter" class="form-input" style="width: 150px;">
+              <option value="">全部状态</option>
+              <option value="draft">草稿</option>
+              <option value="published">已发布</option>
+              <option value="ended">已结束</option>
+            </select>
+            <input type="text" id="searchInput" class="form-input" style="width: 200px;" placeholder="搜索征集名称">
+          </div>
+
+          <!-- 列表 -->
+          <div id="listContainer">
+            <!-- 由JS动态生成 -->
+          </div>
+
+          <!-- 空状态 -->
+          <div id="emptyState" class="empty-state hidden">
+            <div class="empty-icon">📋</div>
+            <div class="empty-text">暂无征集记录</div>
+            <button class="btn btn-primary" onclick="createNew()">创建第一个征集</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script>
+    // 初始化
+    window.addEventListener('load', () => {
+      renderList();
+      
+      // 绑定筛选事件
+      document.getElementById('statusFilter').addEventListener('change', renderList);
+      document.getElementById('searchInput').addEventListener('input', renderList);
+    });
+
+    // 新建征集
+    function createNew() {
+      Storage.clearCurrentId();  // 清除当前编辑状态
+      window.location.href = 'index.html';
+    }
+
+    // 渲染列表
+    function renderList() {
+      const collections = Storage.getCollections();
+      const container = document.getElementById('listContainer');
+      const emptyState = document.getElementById('emptyState');
+      const statusFilter = document.getElementById('statusFilter').value;
+      const searchText = document.getElementById('searchInput').value.toLowerCase();
+
+      // 筛选
+      let filtered = collections.filter(item => {
+        const matchStatus = !statusFilter || item.status === statusFilter;
+        const matchSearch = !searchText || (item.name && item.name.toLowerCase().includes(searchText));
+        return matchStatus && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      container.innerHTML = filtered.map(item => `
+        <div class="list-item">
+          <div class="list-info">
+            <h3 class="list-title">${item.name || '未命名征集'}</h3>
+            <p class="list-meta">
+              <span>${item.publisher || '-'}</span>
+              <span>·</span>
+              <span>${formatDate(item.startDate)} ~ ${formatDate(item.endDate)}</span>
+            </p>
+          </div>
+          <div class="list-status">
+            <span class="status ${getStatusClass(item.status)}">${getStatusText(item.status)}</span>
+          </div>
+          <div class="list-actions">
+            <button class="btn btn-secondary btn-sm" onclick="editItem('${item.id}')">编辑</button>
+            ${item.status === 'published' ? `<button class="btn btn-primary btn-sm" onclick="viewPublish('${item.id}')">管理</button>` : ''}
+            <button class="btn btn-danger btn-sm" onclick="deleteItem('${item.id}')">删除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getStatusClass(status) {
+      const classes = {
+        draft: 'status-warning',
+        published: 'status-success',
+        ended: 'status-info'
+      };
+      return classes[status] || 'status-warning';
+    }
+
+    function getStatusText(status) {
+      const texts = {
+        draft: '草稿',
+        published: '已发布',
+        ended: '已结束'
+      };
+      return texts[status] || '未知';
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const date = new Date(dateStr);
+      if (isNaN(date)) return '-';
+      return date.toLocaleDateString('zh-CN');
+    }
+
+    function editItem(id) {
+      Storage.setCurrentId(id);
+      window.location.href = 'config.html';  // 直接跳到配置页
+    }
+
+    function viewPublish(id) {
+      Storage.setCurrentId(id);
+      window.location.href = 'publish.html';
+    }
+
+    function deleteItem(id) {
+      if (confirm('确定删除该征集？此操作不可恢复。')) {
+        Storage.deleteCollection(id);
+        renderList();
+      }
+    }
+  </script>
+
+  <style>
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid var(--border-color);
+      transition: background 0.2s;
+    }
+
+    .list-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .list-info {
+      flex: 1;
+    }
+
+    .list-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .list-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .list-status {
+      margin: 0 16px;
+    }
+
+    .list-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .main-content {
+      padding: 24px 0;
+    }
+  </style>
+</body>
+</html>

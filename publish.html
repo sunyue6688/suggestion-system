@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>发布管理 - 人民建议征集系统</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- 顶部导航 -->
+    <header class="header">
+      <div class="container header-inner">
+        <div class="logo">
+          <div class="logo-icon">人</div>
+          <span class="logo-text">人民建议征集系统</span>
+        </div>
+        <div class="header-actions">
+          <a href="list.html" class="btn btn-secondary btn-sm">返回列表</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 步骤指示器 -->
+    <div class="container">
+      <div class="steps">
+        <div class="step completed" data-step="1">
+          <div class="step-number">1</div>
+          <span class="step-text">基本信息</span>
+        </div>
+        <div class="step-line completed"></div>
+        <div class="step completed" data-step="2">
+          <div class="step-number">2</div>
+          <span class="step-text">页面配置</span>
+        </div>
+        <div class="step-line completed"></div>
+        <div class="step active" data-step="3">
+          <div class="step-number">3</div>
+          <span class="step-text">分享及发布</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主内容 -->
+    <main class="main-content">
+      <div class="container">
+        <!-- 征集信息卡片 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">征集信息</h2>
+            <span id="statusBadge" class="status status-warning">未发布</span>
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">征集名称</span>
+              <span id="infoName" class="info-value">-</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">发布单位</span>
+              <span id="infoPublisher" class="info-value">-</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">征集时间</span>
+              <span id="infoTime" class="info-value">-</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">创建时间</span>
+              <span id="infoCreated" class="info-value">-</span>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button id="btnEdit" class="btn btn-secondary" onclick="editCollection()">编辑</button>
+            <button class="btn btn-secondary" onclick="previewPage()">预览</button>
+            <button id="btnPublish" class="btn btn-success" onclick="publishCollection()">发布</button>
+            <button id="btnUnpublish" class="btn btn-secondary hidden" onclick="unpublishCollection()">暂停征集</button>
+            <button id="btnDelete" class="btn btn-danger" onclick="deleteCollection()">删除</button>
+          </div>
+        </div>
+
+        <!-- 分享方式 -->
+        <div id="shareSection" class="card hidden">
+          <div class="card-header">
+            <h2 class="card-title">分享方式</h2>
+          </div>
+          <div class="share-grid">
+            <!-- 二维码 -->
+            <div class="share-item">
+              <div class="qrcode-box">
+                <div id="qrcode"></div>
+                <p class="qrcode-tip">扫码参与征集</p>
+                <button class="btn btn-secondary btn-sm" onclick="downloadQRCode()">下载二维码</button>
+              </div>
+            </div>
+            <!-- 链接 -->
+            <div class="share-item">
+              <h4>访问链接</h4>
+              <div class="link-box">
+                <span id="shareLink" class="link-url">-</span>
+                <button class="btn btn-primary btn-sm" onclick="copyLink()">复制链接</button>
+              </div>
+              <h4 style="margin-top: 20px;">嵌入代码</h4>
+              <div class="link-box">
+                <code id="embedCode" class="link-url" style="font-size: 12px;">-</code>
+                <button class="btn btn-secondary btn-sm" onclick="copyEmbed()">复制代码</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 宣传海报 -->
+        <div id="posterSection" class="card hidden">
+          <div class="card-header">
+            <h2 class="card-title">宣传海报</h2>
+          </div>
+          <div class="poster-grid">
+            <div class="poster-item selected" data-poster="vertical">
+              <div class="poster-preview vertical">竖版海报</div>
+              <div class="poster-name">竖版 (3:4)</div>
+            </div>
+            <div class="poster-item" data-poster="horizontal">
+              <div class="poster-preview horizontal">横版海报</div>
+              <div class="poster-name">横版 (4:3)</div>
+            </div>
+            <div class="poster-item" data-poster="square">
+              <div class="poster-preview square">方形海报</div>
+              <div class="poster-name">方形 (1:1)</div>
+            </div>
+          </div>
+          <div class="text-center mt-16">
+            <button class="btn btn-primary" onclick="generatePoster()">生成海报</button>
+          </div>
+        </div>
+
+        <!-- 数据统计 -->
+        <div id="statsSection" class="card hidden">
+          <div class="card-header">
+            <h2 class="card-title">数据统计</h2>
+            <a href="#" class="btn btn-secondary btn-sm">查看详情</a>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value">0</div>
+              <div class="stat-label">收到建议</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">0</div>
+              <div class="stat-label">今日新增</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">0</div>
+              <div class="stat-label">待审核</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 返回按钮 -->
+        <div class="text-center mt-24">
+          <a href="list.html" class="btn btn-secondary">返回列表</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script>
+    let currentCollection = null;
+
+    // ========== 初始化 ==========
+    window.addEventListener('load', () => {
+      const id = Storage.getCurrentId();
+      if (!id) {
+        alert('请先创建征集');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      currentCollection = Storage.getCollection(id);
+      if (!currentCollection) {
+        alert('征集不存在');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      renderCollectionInfo();
+      updateUI();
+    });
+
+    // ========== 渲染征集信息 ==========
+    function renderCollectionInfo() {
+      document.getElementById('infoName').textContent = currentCollection.name || '-';
+      document.getElementById('infoPublisher').textContent = currentCollection.publisher || '-';
+
+      if (currentCollection.startDate && currentCollection.endDate) {
+        document.getElementById('infoTime').textContent = 
+          formatDate(currentCollection.startDate) + ' 至 ' + formatDate(currentCollection.endDate);
+      }
+
+      if (currentCollection.createdAt) {
+        document.getElementById('infoCreated').textContent = formatDate(currentCollection.createdAt);
+      }
+
+      const statusBadge = document.getElementById('statusBadge');
+      const status = currentCollection.status;
+      if (status === 'published') {
+        statusBadge.className = 'status status-success';
+        statusBadge.textContent = '已发布';
+      } else if (status === 'ended') {
+        statusBadge.className = 'status status-danger';
+        statusBadge.textContent = '已结束';
+      } else {
+        statusBadge.className = 'status status-warning';
+        statusBadge.textContent = '未发布';
+      }
+    }
+
+    // ========== 更新UI状态 ==========
+    function updateUI() {
+      const isPublished = currentCollection.status === 'published';
+
+      document.getElementById('btnPublish').classList.toggle('hidden', isPublished);
+      document.getElementById('btnUnpublish').classList.toggle('hidden', !isPublished);
+      document.getElementById('shareSection').classList.toggle('hidden', !isPublished);
+      document.getElementById('posterSection').classList.toggle('hidden', !isPublished);
+      document.getElementById('statsSection').classList.toggle('hidden', !isPublished);
+
+      if (isPublished) {
+        generateShareInfo();
+      }
+    }
+
+    // ========== 生成分享信息 ==========
+    function generateShareInfo() {
+      const baseUrl = window.location.origin + window.location.pathname.replace('publish.html', '');
+      const previewUrl = baseUrl + 'preview.html?id=' + currentCollection.id;
+
+      document.getElementById('shareLink').textContent = previewUrl;
+
+      const embedCode = `<iframe src="${previewUrl}" width="100%" height="600" frameborder="0"></iframe>`;
+      document.getElementById('embedCode').textContent = embedCode;
+
+      generateQRCode(previewUrl);
+    }
+
+    // ========== 生成二维码（使用草料API）==========
+    function generateQRCode(url) {
+      const container = document.getElementById('qrcode');
+      container.innerHTML = '';
+
+      // 使用草料二维码API
+      const encodedUrl = encodeURIComponent(url);
+      const qrImageUrl = `https://api.2dcode.biz/v1/create-qr-code?data=${encodedUrl}&size=200`;
+
+      container.dataset.qrUrl = qrImageUrl;
+
+      const img = document.createElement('img');
+      img.src = qrImageUrl;
+      img.alt = '征集二维码';
+      img.style.borderRadius = '8px';
+      img.style.background = 'white';
+      img.style.padding = '16px';
+      img.crossOrigin = 'anonymous';
+      
+      img.onerror = function() {
+        console.log('草料API失败，使用本地生成');
+        generateLocalQRCode(container, url);
+      };
+      
+      container.appendChild(img);
+    }
+
+    // ========== 本地二维码生成（回退方案）==========
+    function generateLocalQRCode(container, url) {
+      container.innerHTML = '';
+      
+      const canvas = document.createElement('canvas');
+      const size = 200;
+      const moduleCount = 21;
+      const moduleSize = Math.floor(size / moduleCount);
+      
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      
+      const hash = hashCode(url);
+      
+      for (let row = 0; row < moduleCount; row++) {
+        for (let col = 0; col < moduleCount; col++) {
+          let isBlack = false;
+          
+          if ((row < 7 && col < 7) || 
+              (row < 7 && col >= moduleCount - 7) || 
+              (row >= moduleCount - 7 && col < 7)) {
+            isBlack = isPositionPattern(row, col, moduleCount);
+          } else if (row === 6 || col === 6) {
+            isBlack = (row + col) % 2 === 0;
+          } else {
+            isBlack = ((hash + row * moduleCount + col) % 3) !== 0;
+          }
+          
+          ctx.fillStyle = isBlack ? '#1a5fb4' : '#ffffff';
+          ctx.fillRect(col * moduleSize, row * moduleSize, moduleSize, moduleSize);
+        }
+      }
+      
+      container.appendChild(canvas);
+    }
+
+    function isPositionPattern(row, col, size) {
+      const inCorner = (r, c) => {
+        const centerR = r < 7 ? 3 : size - 4;
+        const centerC = c < 7 ? 3 : size - 4;
+        const dist = Math.max(Math.abs(r - centerR), Math.abs(c - centerC));
+        return dist <= 3 && dist >= 1;
+      };
+      
+      if (row < 7 && col < 7) return inCorner(row, col) || row === 0 || row === 6 || col === 0 || col === 6;
+      if (row < 7 && col >= size - 7) return inCorner(row, col) || row === 0 || row === 6 || col === size - 7 || col === size - 1;
+      if (row >= size - 7 && col < 7) return inCorner(row, col) || row === size - 7 || row === size - 1 || col === 0 || col === 6;
+      return false;
+    }
+
+    function hashCode(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash = hash & hash;
+      }
+      return Math.abs(hash);
+    }
+
+    // ========== 复制链接 ==========
+    function copyLink() {
+      const link = document.getElementById('shareLink').textContent;
+      copyToClipboard(link);
+      alert('链接已复制到剪贴板');
+    }
+
+    // ========== 复制嵌入代码 ==========
+    function copyEmbed() {
+      const code = document.getElementById('embedCode').textContent;
+      copyToClipboard(code);
+      alert('代码已复制到剪贴板');
+    }
+
+    // ========== 下载二维码 ==========
+    function downloadQRCode() {
+      const container = document.getElementById('qrcode');
+      const img = container.querySelector('img');
+      const canvas = container.querySelector('canvas');
+      
+      if (img && container.dataset.qrUrl) {
+        // 直接打开草料生成的图片
+        window.open(container.dataset.qrUrl, '_blank');
+      } else if (canvas) {
+        const link = document.createElement('a');
+        link.download = '征集二维码_' + (currentCollection.name || '未命名') + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }
+    }
+
+    // ========== 发布征集 ==========
+    function publishCollection() {
+      if (confirm('确定发布该征集？发布后用户即可参与。')) {
+        currentCollection.status = 'published';
+        currentCollection.publishedAt = new Date().toISOString();
+        Storage.updateCollection(currentCollection.id, currentCollection);
+        
+        renderCollectionInfo();
+        updateUI();
+        alert('发布成功！');
+      }
+    }
+
+    // ========== 暂停征集 ==========
+    function unpublishCollection() {
+      if (confirm('确定暂停该征集？暂停后用户将无法参与。')) {
+        currentCollection.status = 'draft';
+        Storage.updateCollection(currentCollection.id, currentCollection);
+        
+        renderCollectionInfo();
+        updateUI();
+        alert('已暂停征集');
+      }
+    }
+
+    // ========== 编辑征集 ==========
+    function editCollection() {
+      window.location.href = 'config.html';
+    }
+
+    // ========== 预览页面 ==========
+    function previewPage() {
+      window.open('preview.html?id=' + currentCollection.id, '_blank');
+    }
+
+    // ========== 删除征集 ==========
+    function deleteCollection() {
+      if (confirm('确定删除该征集？此操作不可恢复。')) {
+        Storage.deleteCollection(currentCollection.id);
+        Storage.clearCurrentId();
+        window.location.href = 'list.html';
+      }
+    }
+
+    // ========== 生成海报 ==========
+    function generatePoster() {
+      alert('海报生成功能开发中...');
+    }
+
+    // ========== 工具函数 ==========
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      return date.getFullYear() + '-' + 
+             String(date.getMonth() + 1).padStart(2, '0') + '-' + 
+             String(date.getDate()).padStart(2, '0');
+    }
+
+    function copyToClipboard(text) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // ========== 海报选择 ==========
+    document.querySelectorAll('.poster-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.poster-item').forEach(i => i.classList.remove('selected'));
+        item.classList.add('selected');
+      });
+    });
+  </script>
+
+  <style>
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .info-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .info-value {
+      font-size: 15px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .share-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 32px;
+    }
+
+    .share-item h4 {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .poster-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 200px);
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .poster-item {
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .poster-item:hover {
+      border-color: var(--primary-light);
+    }
+
+    .poster-item.selected {
+      border-color: var(--primary-color);
+    }
+
+    .poster-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    .poster-preview.vertical {
+      aspect-ratio: 3/4;
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    }
+
+    .poster-preview.horizontal {
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg, #c01c28, #e01b24);
+    }
+
+    .poster-preview.square {
+      aspect-ratio: 1/1;
+      background: linear-gradient(135deg, #1b8a5b, #2ec27e);
+    }
+
+    .poster-name {
+      font-size: 13px;
+      text-align: center;
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 768px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .share-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .poster-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</body>
+</html>

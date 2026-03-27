@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>征集预览</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f6f7f9; }
+    
+    /* 页面容器 */
+    .page { min-height: 100vh; }
+    
+    /* 顶部横幅 */
+    .banner { 
+      background: linear-gradient(135deg, #1a5fb4, #3584e4); 
+      color: white; 
+      padding: 60px 20px; 
+      text-align: center;
+    }
+    .banner.has-image { background-size: cover; background-position: center; position: relative; }
+    .banner.has-image::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.4); }
+    .banner-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+    .banner h1 { font-size: 28px; margin-bottom: 12px; }
+    .banner p { font-size: 14px; opacity: 0.9; }
+    
+    /* 表单容器 - 默认单列 */
+    .form-wrap { max-width: 640px; margin: -40px auto 0; padding: 0 20px 40px; position: relative; z-index: 1; }
+    .form-card { background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); padding: 32px; }
+    
+    /* 双列布局 */
+    .form-wrap.layout-double { max-width: 800px; }
+    .form-wrap.layout-double .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+    .form-wrap.layout-double .field.span-full { grid-column: 1 / -1; }
+    
+    /* 左图右文布局 */
+    .form-wrap.layout-sideimg { max-width: 1000px; display: flex; gap: 0; margin: 40px auto; }
+    .form-wrap.layout-sideimg .side-img { flex: 0 0 350px; background: #1a5fb4; border-radius: 12px 0 0 12px; min-height: 500px; background-size: cover; background-position: center; }
+    .form-wrap.layout-sideimg .form-card { border-radius: 0 12px 12px 0; flex: 1; }
+    
+    /* 字段样式 */
+    .field { margin-bottom: 20px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #1c1c1c; }
+    .field .req { color: #c01c28; margin-left: 2px; }
+    .field input, .field textarea, .field select { width: 100%; height: 40px; padding: 0 12px; border: 1px solid #d4d7dc; border-radius: 8px; font-size: 14px; }
+    .field textarea { height: auto; min-height: 100px; padding: 12px; resize: vertical; }
+    .field input[type="file"] { padding: 8px; border-style: dashed; height: auto; }
+    .field input:focus, .field textarea:focus { outline: none; border-color: #1a5fb4; box-shadow: 0 0 0 3px rgba(26,95,180,0.1); }
+    
+    /* 提交按钮 */
+    .submit-btn { margin-top: 24px; }
+    .submit-btn button { width: 100%; height: 48px; background: #1a5fb4; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 500; cursor: pointer; }
+    .submit-btn button:hover { background: #0d3b7a; }
+    
+    /* 底部 */
+    .footer { text-align: center; padding: 40px 20px; color: #5e5e5e; font-size: 14px; }
+    
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .form-wrap.layout-sideimg { flex-direction: column; }
+      .form-wrap.layout-sideimg .side-img { height: 200px; border-radius: 12px 12px 0 0; }
+      .form-wrap.layout-sideimg .form-card { border-radius: 0 0 12px 12px; }
+      .form-wrap.layout-double .fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page" id="page">
+    <div class="banner" id="banner">
+      <div class="banner-content">
+        <h1 id="title">征集标题</h1>
+        <p id="subtitle">请积极参与</p>
+      </div>
+    </div>
+    
+    <div class="form-wrap" id="formWrap">
+      <div class="side-img" id="sideImg" style="display:none;"></div>
+      <div class="form-card">
+        <form id="form">
+          <div class="fields" id="fields"></div>
+          <div class="submit-btn">
+            <button type="button" onclick="submitForm()">提交建议</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    
+    <div class="footer" id="footer">
+      <p>您的建议将会被认真处理，感谢您的参与！</p>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script>
+    window.addEventListener('load', function() {
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get('id') || Storage.getCurrentId();
+      
+      if (!id) {
+        document.body.innerHTML = '<div style="padding:40px;text-align:center;color:#999;">未找到征集信息</div>';
+        return;
+      }
+      
+      var collection = Storage.getCollection(id);
+      if (!collection) {
+        document.body.innerHTML = '<div style="padding:40px;text-align:center;color:#999;">征集不存在</div>';
+        return;
+      }
+      
+      var config = collection.pageConfig || {};
+      var layout = config.layout || 'single';
+      
+      console.log('布局:', layout);
+      
+      // 设置标题
+      document.getElementById('title').textContent = config.title || collection.name;
+      document.getElementById('subtitle').textContent = (collection.publisher || '') + ' · ' + formatDate(collection.startDate) + ' ~ ' + formatDate(collection.endDate);
+      
+      // 设置背景
+      if (config.background && config.background.value) {
+        document.getElementById('page').style.background = config.background.value;
+      }
+      
+      // 应用布局
+      var formWrap = document.getElementById('formWrap');
+      var banner = document.getElementById('banner');
+      var sideImg = document.getElementById('sideImg');
+      
+      if (layout === 'double') {
+        formWrap.classList.add('layout-double');
+      } else if (layout === 'left-image') {
+        formWrap.classList.add('layout-sideimg');
+        banner.style.display = 'none';
+        sideImg.style.display = 'block';
+        if (config.headerImage) {
+          sideImg.style.backgroundImage = 'url(' + config.headerImage + ')';
+        }
+      }
+      
+      // 设置横幅图片
+      if (layout !== 'left-image' && config.headerImage) {
+        banner.style.backgroundImage = 'url(' + config.headerImage + ')';
+        banner.classList.add('has-image');
+      }
+      
+      // 设置底部文字
+      if (config.footerText) {
+        document.getElementById('footer').querySelector('p').textContent = config.footerText;
+      }
+      
+      // 生成字段
+      var fieldsContainer = document.getElementById('fields');
+      var fields = (config.fields || []).filter(function(f) { return f.enabled; });
+      
+      fields.forEach(function(field) {
+        var isFull = (layout === 'double') && (field.type === 'textarea' || field.type === 'file');
+        var html = '<div class="field' + (isFull ? ' span-full' : '') + '">' +
+          '<label>' + field.name + (field.required ? '<span class="req">*</span>' : '') + '</label>' +
+          createInput(field) +
+          '</div>';
+        fieldsContainer.innerHTML += html;
+      });
+    });
+    
+    function createInput(field) {
+      var name = 'f_' + field.id;
+      var req = field.required ? ' required' : '';
+      
+      switch (field.type) {
+        case 'textarea': return '<textarea name="' + name + '"' + req + ' rows="4" placeholder="请输入' + field.name + '"></textarea>';
+        case 'tel': return '<input type="tel" name="' + name + '"' + req + ' placeholder="请输入' + field.name + '">';
+        case 'email': return '<input type="email" name="' + name + '"' + req + ' placeholder="请输入' + field.name + '">';
+        case 'number': return '<input type="number" name="' + name + '"' + req + ' placeholder="请输入' + field.name + '">';
+        case 'date': return '<input type="date" name="' + name + '"' + req + '>';
+        case 'file': return '<input type="file" name="' + name + '"' + req + '>';
+        default: return '<input type="text" name="' + name + '"' + req + ' placeholder="请输入' + field.name + '">';
+      }
+    }
+    
+    function formatDate(str) {
+      if (!str) return '';
+      var d = new Date(str);
+      return isNaN(d) ? '' : d.toLocaleDateString('zh-CN');
+    }
+    
+    function submitForm() {
+      var form = document.getElementById('form');
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      alert('提交成功！感谢您的建议。\n\n（演示模式）');
+    }
+  </script>
+</body>
+</html>
