@@ -23,8 +23,10 @@ var MockData = {
       var topic = topics[Math.floor(Math.random() * topics.length)];
       var suggestions = this.suggestionTopics[topic];
       var suggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+      var givenNames = ['伟','芳','娜','秀英','敏','静','丽','强','磊','洋','艳','勇','军','杰','娟','涛','明','超','秀兰','霞','平','刚','桂英','文','云','建华','建国','建军','玉兰','秀珍','志强','建军','红梅','海燕','晓峰','思远','雨晴','子涵','梦琪','佳怡'];
       var fullName = this.surnames[Math.floor(Math.random() * this.surnames.length)] +
-        (Math.random() > 0.5 ? '某某' : (String.fromCharCode(0x4E00 + Math.floor(Math.random() * 200)) + String.fromCharCode(0x4E00 + Math.floor(Math.random() * 200))));
+        givenNames[Math.floor(Math.random() * givenNames.length)] +
+        (Math.random() > 0.4 ? givenNames[Math.floor(Math.random() * givenNames.length)] : '');
 
       formFields.forEach(function(field) {
         if (!field.enabled) return;

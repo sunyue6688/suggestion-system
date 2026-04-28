@@ -122,6 +122,115 @@ const Storage = {
     return 'col_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
   },
 
+  seedDemoData() {
+    if (this.getCollections().length > 0) return;
+
+    var now = new Date();
+    var collections = [
+      {
+        id: 'col_demo_transport',
+        name: '关于优化城市公共交通服务的建议征集',
+        publisher: '市交通运输局',
+        startDate: '2026-04-01',
+        endDate: '2026-06-30',
+        template: 'blue',
+        status: 'published',
+        publishedAt: '2026-04-05T09:00:00.000Z',
+        createdAt: '2026-04-01T10:00:00.000Z',
+        updatedAt: '2026-04-05T09:00:00.000Z',
+        pageConfig: {
+          layout: 'single',
+          title: '关于优化城市公共交通服务的建议征集',
+          background: { value: '#f6f7f9' },
+          footerText: '市交通运输局 | 感谢您的参与',
+          fields: [
+            { id: 'f1', name: '姓名', type: 'text', required: true, enabled: true },
+            { id: 'f2', name: '联系电话', type: 'tel', required: true, enabled: true },
+            { id: 'f3', name: '年龄段', type: 'text', required: false, enabled: true },
+            { id: 'f4', name: '身份', type: 'text', required: false, enabled: true },
+            { id: 'f5', name: '所在区域', type: 'text', required: false, enabled: true },
+            { id: 'f6', name: '建议内容', type: 'textarea', required: true, enabled: true }
+          ]
+        }
+      },
+      {
+        id: 'col_demo_elderly',
+        name: '社区养老服务体系建设意见征集',
+        publisher: '市民政局',
+        startDate: '2026-03-15',
+        endDate: '2026-05-31',
+        template: 'red',
+        status: 'published',
+        publishedAt: '2026-03-20T09:00:00.000Z',
+        createdAt: '2026-03-15T10:00:00.000Z',
+        updatedAt: '2026-03-20T09:00:00.000Z',
+        pageConfig: {
+          layout: 'double',
+          title: '社区养老服务体系建设意见征集',
+          background: { value: '#f6f7f9' },
+          footerText: '市民政局 | 您的意见对我们很重要',
+          fields: [
+            { id: 'f1', name: '姓名', type: 'text', required: true, enabled: true },
+            { id: 'f2', name: '联系电话', type: 'tel', required: false, enabled: true },
+            { id: 'f3', name: '年龄段', type: 'text', required: false, enabled: true },
+            { id: 'f4', name: '身份', type: 'text', required: false, enabled: true },
+            { id: 'f5', name: '意见建议', type: 'textarea', required: true, enabled: true }
+          ]
+        }
+      },
+      {
+        id: 'col_demo_park',
+        name: '城市公共空间改造提升建议征集',
+        publisher: '市住房和城乡建设局',
+        startDate: '2026-04-10',
+        endDate: '2026-07-10',
+        template: 'green',
+        status: 'published',
+        publishedAt: '2026-04-12T09:00:00.000Z',
+        createdAt: '2026-04-10T10:00:00.000Z',
+        updatedAt: '2026-04-12T09:00:00.000Z',
+        pageConfig: {
+          layout: 'single',
+          title: '城市公共空间改造提升建议征集',
+          background: { value: '#f6f7f9' },
+          footerText: '市住房和城乡建设局 | 共建美好城市',
+          fields: [
+            { id: 'f1', name: '姓名', type: 'text', required: true, enabled: true },
+            { id: 'f2', name: '联系电话', type: 'tel', required: false, enabled: true },
+            { id: 'f3', name: '年龄段', type: 'text', required: false, enabled: true },
+            { id: 'f4', name: '所在区域', type: 'text', required: false, enabled: true },
+            { id: 'f5', name: '建议内容', type: 'textarea', required: true, enabled: true }
+          ]
+        }
+      },
+      {
+        id: 'col_demo_edu',
+        name: '关于提升中小学教育质量的意见征集',
+        publisher: '市教育局',
+        startDate: '2026-05-01',
+        endDate: '2026-08-31',
+        template: 'blue',
+        status: 'draft',
+        createdAt: '2026-04-25T14:00:00.000Z',
+        updatedAt: '2026-04-25T14:00:00.000Z',
+        pageConfig: {
+          layout: 'single',
+          title: '关于提升中小学教育质量的意见征集',
+          background: { value: '#f6f7f9' },
+          footerText: '市教育局 | 感谢您的宝贵意见',
+          fields: [
+            { id: 'f1', name: '姓名', type: 'text', required: true, enabled: true },
+            { id: 'f2', name: '联系电话', type: 'tel', required: false, enabled: true },
+            { id: 'f3', name: '身份', type: 'text', required: false, enabled: true },
+            { id: 'f4', name: '意见建议', type: 'textarea', required: true, enabled: true }
+          ]
+        }
+      }
+    ];
+
+    this.saveCollections(collections);
+  },
+
   getSubmissions(campaignId) {
     const data = localStorage.getItem(this.KEYS.SUBMISSIONS);
     const all = data ? JSON.parse(data) : [];
