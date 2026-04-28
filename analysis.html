@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据分析 - 人民建议征集系统</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="header">
+      <div class="container header-inner">
+        <div class="logo">
+          <div class="logo-icon">人</div>
+          <span class="logo-text">人民建议征集系统</span>
+        </div>
+        <div class="header-actions">
+          <a href="list.html" class="btn btn-secondary btn-sm">返回列表</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="container">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="pageTitle">数据分析</h2>
+          </div>
+
+          <!-- 概览卡片 -->
+          <div class="overview-grid" id="overviewGrid">
+            <div class="overview-card">
+              <div class="overview-value" id="totalCount">0</div>
+              <div class="overview-label">回收总量</div>
+            </div>
+            <div class="overview-card">
+              <div class="overview-value" id="todayCount">0</div>
+              <div class="overview-label">今日新增</div>
+            </div>
+            <div class="overview-card">
+              <div class="overview-value" id="peopleCount">0</div>
+              <div class="overview-label">参与人数</div>
+            </div>
+            <div class="overview-card">
+              <div class="overview-value" id="wordCount">0</div>
+              <div class="overview-label">总字数</div>
+            </div>
+          </div>
+
+          <!-- Tab 栏 -->
+          <div class="tab-bar">
+            <div class="tab-item active" data-tab="list" onclick="switchTab('list')">数据列表</div>
+            <div class="tab-item" data-tab="charts" onclick="switchTab('charts')">统计图表</div>
+          </div>
+
+          <!-- 数据列表 Tab -->
+          <div id="tabList">
+            <div style="overflow-x: auto;">
+              <table class="data-table" id="dataTable">
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+            <div id="emptyList" class="empty-state hidden">
+              <div class="empty-text">暂无提交数据</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+              <span id="pageInfo" style="font-size:13px;color:var(--text-secondary);"></span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-secondary btn-sm" id="btnPrev" onclick="changePage(-1)">上一页</button>
+                <button class="btn btn-secondary btn-sm" id="btnNext" onclick="changePage(1)">下一页</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 统计图表 Tab -->
+          <div id="tabCharts" class="hidden">
+            <div id="chartsContainer"></div>
+          </div>
+        </div>
+
+        <!-- 生成报告按钮 -->
+        <div class="text-center" style="margin-top:20px;">
+          <button class="btn btn-primary btn-lg" onclick="generateReport()">生成 AI 报告</button>
+          <div id="existingReports" style="margin-top:16px;"></div>
+        </div>
+
+        <div class="text-center mt-24">
+          <a href="list.html" class="btn btn-secondary">返回列表</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/analysis.js"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>发布管理 - 人民建议征集系统</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 </head>
 <body>
   <div class="page-wrapper">
@@ -135,7 +136,7 @@
         <div id="statsSection" class="card hidden">
           <div class="card-header">
             <h2 class="card-title">数据统计</h2>
-            <a href="#" class="btn btn-secondary btn-sm">查看详情</a>
+            <a id="analysisLink" href="#" class="btn btn-secondary btn-sm">查看详情</a>
           </div>
           <div class="stats-grid">
             <div class="stat-card">
@@ -239,6 +240,8 @@
       document.getElementById('embedCode').textContent = embedCode;
 
       generateQRCode(previewUrl);
+
+      document.getElementById('analysisLink').href = 'analysis.html?id=' + currentCollection.id;
     }
 
     // ========== 生成二维码（使用草料API）==========
@@ -405,7 +408,57 @@
 
     // ========== 生成海报 ==========
     function generatePoster() {
-      alert('海报生成功能开发中...');
+      var selected = document.querySelector('.poster-item.selected');
+      var type = selected ? selected.dataset.poster : 'vertical';
+
+      var widths = { vertical: 600, horizontal: 800, square: 700 };
+      var heights = { vertical: 800, horizontal: 600, square: 700 };
+      var gradients = {
+        blue: 'linear-gradient(135deg, #1a5fb4, #3584e4)',
+        red: 'linear-gradient(135deg, #c01c28, #e01b24)',
+        green: 'linear-gradient(135deg, #1b8a5b, #2ec27e)'
+      };
+
+      var theme = currentCollection.template || 'blue';
+      var bg = gradients[theme] || gradients.blue;
+
+      var tmpl = document.createElement('div');
+      tmpl.className = 'poster-template';
+      tmpl.style.width = widths[type] + 'px';
+      tmpl.style.height = heights[type] + 'px';
+      tmpl.style.background = bg;
+      tmpl.style.position = 'fixed';
+      tmpl.style.top = '-9999px';
+      tmpl.style.left = '-9999px';
+
+      var qrImg = document.querySelector('#qrcode img') || document.querySelector('#qrcode canvas');
+      var qrHtml = '';
+      if (qrImg) {
+        if (qrImg.tagName === 'IMG') {
+          qrHtml = '<img src="' + qrImg.src + '" style="width:120px;height:120px;border-radius:8px;" crossorigin="anonymous">';
+        } else {
+          qrHtml = '<img src="' + qrImg.toDataURL() + '" style="width:120px;height:120px;border-radius:8px;">';
+        }
+      }
+
+      tmpl.innerHTML =
+        '<div class="pt-name">' + (currentCollection.name || '人民建议征集') + '</div>' +
+        '<div class="pt-publisher">' + (currentCollection.publisher || '') + '</div>' +
+        '<div class="pt-qr">' + qrHtml + '</div>' +
+        '<div class="pt-tip">扫码参与征集</div>';
+
+      document.body.appendChild(tmpl);
+
+      html2canvas(tmpl, { scale: 2, useCORS: true }).then(function(canvas) {
+        document.body.removeChild(tmpl);
+        var link = document.createElement('a');
+        link.download = (currentCollection.name || '征集海报') + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }).catch(function() {
+        if (tmpl.parentNode) document.body.removeChild(tmpl);
+        alert('海报生成失败，请重试');
+      });
     }
 
     // ========== 工具函数 ==========

@@ -190,7 +190,32 @@
         form.reportValidity();
         return;
       }
-      alert('提交成功！感谢您的建议。\n\n（演示模式）');
+
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get('id') || Storage.getCurrentId();
+      if (!id) { alert('征集不存在'); return; }
+
+      var formData = {};
+      var formEl = document.getElementById('form');
+      var inputs = formEl.querySelectorAll('input, textarea, select');
+      inputs.forEach(function(input) {
+        if (input.type === 'file') return;
+        var label = input.closest('.field');
+        if (label) {
+          var labelText = label.querySelector('label').textContent.replace('*', '').trim();
+          formData[labelText] = input.value;
+        }
+      });
+
+      Storage.addSubmission({ campaignId: id, formData: formData });
+
+      document.getElementById('form').style.display = 'none';
+      var msg = document.createElement('div');
+      msg.style.cssText = 'text-align:center;padding:60px 20px;';
+      msg.innerHTML = '<div style="font-size:48px;margin-bottom:16px;">&#10003;</div>' +
+        '<h2 style="margin-bottom:8px;">提交成功</h2>' +
+        '<p style="color:#5e5e5e;">感谢您的建议，我们会认真处理！</p>';
+      document.querySelector('.form-card').appendChild(msg);
     }
   </script>
 </body>

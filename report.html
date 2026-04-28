@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生成报告 - 人民建议征集系统</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="header">
+      <div class="container header-inner">
+        <div class="logo">
+          <div class="logo-icon">人</div>
+          <span class="logo-text">人民建议征集系统</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="container">
+        <div class="card">
+          <div class="loading-container" id="loadingArea">
+            <div class="loading-spinner"></div>
+            <div class="loading-text" id="loadingText">正在分析数据...</div>
+            <div class="loading-progress">
+              <div class="loading-progress-bar" id="progressBar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>

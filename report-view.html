@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分析报告 - 人民建议征集系统</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="header">
+      <div class="container header-inner">
+        <div class="logo">
+          <div class="logo-icon">人</div>
+          <span class="logo-text">人民建议征集系统</span>
+        </div>
+        <div class="header-actions">
+          <a id="backLink" href="list.html" class="btn btn-secondary btn-sm">返回列表</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="container">
+        <div class="report-actions" style="margin-top:0;margin-bottom:20px;border:none;padding:0;">
+          <button class="btn btn-primary" onclick="exportImage()">下载图片</button>
+          <button class="btn btn-primary" onclick="exportPDF()">下载 PDF</button>
+          <a id="analysisLink" href="#" class="btn btn-secondary">返回数据分析</a>
+        </div>
+
+        <div id="reportContent" class="report-container">
+          <div class="report-header">
+            <h1 class="report-title" id="reportTitle">-</h1>
+            <p class="report-date" id="reportDate">-</p>
+          </div>
+
+          <div class="report-section">
+            <h2 class="report-section-title">一、总体概述</h2>
+            <div class="report-content" id="reportOverview"></div>
+          </div>
+
+          <div class="report-section">
+            <h2 class="report-section-title">二、详细数据分析</h2>
+            <div class="report-content" id="reportDataAnalysis"></div>
+            <div id="reportCharts" style="margin-top:16px;"></div>
+          </div>
+
+          <div class="report-section">
+            <h2 class="report-section-title">三、发现问题与改进建议</h2>
+            <div class="report-content" id="reportIssues"></div>
+          </div>
+
+          <div class="report-section">
+            <h2 class="report-section-title">四、核心建议结论与未来展望</h2>
+            <div class="report-content" id="reportConclusion"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/charts.js"></script>
+  <script>
+    var currentReport = null;
+
+    window.addEventListener('load', function() {
+      var params = new URLSearchParams(window.location.search);
+      var reportId = params.get('reportId');
+      if (!reportId) {
+        alert('缺少报告 ID');
+        window.location.href = 'list.html';
+        return;
+      }
+
+      currentReport = Storage.getReport(reportId);
+      if (!currentReport) {
+        alert('报告不存在');
+        window.location.href = 'list.html';
+        return;
+      }
+
+      document.getElementById('backLink').href = 'analysis.html?id=' + currentReport.campaignId;
+      document.getElementById('analysisLink').href = 'analysis.html?id=' + currentReport.campaignId;
+
+      renderReport();
+    });
+
+    function renderReport() {
+      var content = currentReport.content;
+      document.title = content.title + ' - 人民建议征集系统';
+      document.getElementById('reportTitle').textContent = content.title;
+      document.getElementById('reportDate').textContent = '生成日期：' + content.date;
+      document.getElementById('reportOverview').innerHTML = content.overview;
+      document.getElementById('reportDataAnalysis').innerHTML = content.dataAnalysis;
+      document.getElementById('reportIssues').innerHTML = content.issuesAndSuggestions;
+      document.getElementById('reportConclusion').innerHTML = content.conclusion;
+
+      var chartsContainer = document.getElementById('reportCharts');
+      (content.charts || []).forEach(function(chartInfo) {
+        var card = document.createElement('div');
+        card.className = 'chart-card';
+        card.innerHTML = '<div class="chart-header"><div class="chart-title">' + chartInfo.title + '</div></div><canvas class="chart-canvas"></canvas>';
+        chartsContainer.appendChild(card);
+
+        var canvas = card.querySelector('canvas');
+        setTimeout(function() {
+          if (chartInfo.type === 'pie') Charts.drawPie(canvas, chartInfo.data);
+          else if (chartInfo.type === 'bar') Charts.drawBar(canvas, chartInfo.data);
+          else Charts.drawLine(canvas, chartInfo.data);
+        }, 100);
+      });
+    }
+
+    function exportImage() {
+      var el = document.getElementById('reportContent');
+      html2canvas(el, { scale: 2, useCORS: true }).then(function(canvas) {
+        var link = document.createElement('a');
+        link.download = (currentReport.content.title || '报告') + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+
+    function exportPDF() {
+      var el = document.getElementById('reportContent');
+      html2canvas(el, { scale: 2, useCORS: true }).then(function(canvas) {
+        var jsPDF = window.jspdf.jsPDF;
+        var imgWidth = 210;
+        var pageHeight = 297;
+        var imgHeight = canvas.height * imgWidth / canvas.width;
+        var heightLeft = imgHeight;
+        var position = 0;
+
+        var pdf = new jsPDF('p', 'mm', 'a4');
+        var imgData = canvas.toDataURL('image/png');
+
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        pdf.save((currentReport.content.title || '报告') + '.pdf');
+      });
+    }
+  </script>
+</body>
+</html>

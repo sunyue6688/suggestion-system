@@ -111,7 +111,7 @@
           </div>
           <div class="list-actions">
             <button class="btn btn-secondary btn-sm" onclick="editItem('${item.id}')">编辑</button>
-            ${item.status === 'published' ? `<button class="btn btn-primary btn-sm" onclick="viewPublish('${item.id}')">管理</button>` : ''}
+            ${item.status === 'published' ? `<button class="btn btn-primary btn-sm" onclick="viewPublish('${item.id}')">管理</button><button class="btn btn-secondary btn-sm" onclick="viewAnalysis('${item.id}')">数据分析</button>` : ''}
             <button class="btn btn-danger btn-sm" onclick="deleteItem('${item.id}')">删除</button>
           </div>
         </div>
@@ -158,6 +158,10 @@
         Storage.deleteCollection(id);
         renderList();
       }
+    }
+
+    function viewAnalysis(id) {
+      window.location.href = 'analysis.html?id=' + id;
     }
   </script>
 

@@ -7,7 +7,9 @@ const Storage = {
   // 存储 key
   KEYS: {
     COLLECTIONS: 'suggestion_collections',  // 征集列表
-    CURRENT_ID: 'suggestion_current_id'     // 当前编辑的征集ID
+    CURRENT_ID: 'suggestion_current_id',     // 当前编辑的征集ID
+    SUBMISSIONS: 'suggestion_submissions',
+    REPORTS: 'suggestion_reports'
   },
 
   /**
@@ -120,12 +122,74 @@ const Storage = {
     return 'col_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
   },
 
+  getSubmissions(campaignId) {
+    const data = localStorage.getItem(this.KEYS.SUBMISSIONS);
+    const all = data ? JSON.parse(data) : [];
+    if (campaignId) return all.filter(s => s.campaignId === campaignId);
+    return all;
+  },
+
+  saveSubmissions(submissions) {
+    localStorage.setItem(this.KEYS.SUBMISSIONS, JSON.stringify(submissions));
+  },
+
+  addSubmission(data) {
+    const all = this.getSubmissions();
+    const submission = {
+      id: 'sub_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 9),
+      ...data,
+      submitTime: new Date().toISOString()
+    };
+    all.push(submission);
+    this.saveSubmissions(all);
+    return submission;
+  },
+
+  deleteSubmission(id) {
+    const all = this.getSubmissions();
+    this.saveSubmissions(all.filter(s => s.id !== id));
+  },
+
+  updateSubmission(id, data) {
+    const all = this.getSubmissions();
+    const idx = all.findIndex(s => s.id === id);
+    if (idx === -1) return null;
+    all[idx] = { ...all[idx], ...data };
+    this.saveSubmissions(all);
+    return all[idx];
+  },
+
+  getReports(campaignId) {
+    const data = localStorage.getItem(this.KEYS.REPORTS);
+    const all = data ? JSON.parse(data) : [];
+    if (campaignId) return all.filter(r => r.campaignId === campaignId);
+    return all;
+  },
+
+  saveReport(report) {
+    const all = this.getReports();
+    all.push(report);
+    localStorage.setItem(this.KEYS.REPORTS, JSON.stringify(all));
+  },
+
+  getReport(id) {
+    const all = this.getReports();
+    return all.find(r => r.id === id) || null;
+  },
+
+  deleteReport(id) {
+    const all = this.getReports();
+    localStorage.setItem(this.KEYS.REPORTS, JSON.stringify(all.filter(r => r.id !== id)));
+  },
+
   /**
    * 清空所有数据（用于测试）
    */
   clearAll() {
     localStorage.removeItem(this.KEYS.COLLECTIONS);
     localStorage.removeItem(this.KEYS.CURRENT_ID);
+    localStorage.removeItem(this.KEYS.SUBMISSIONS);
+    localStorage.removeItem(this.KEYS.REPORTS);
   }
 };
 
